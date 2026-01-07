@@ -12,8 +12,8 @@ using Start.DataAccess.Data;
 namespace Start.DataAccess.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20251230173442_createee")]
-    partial class createee
+    [Migration("20260103195934_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

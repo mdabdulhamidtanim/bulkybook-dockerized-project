@@ -1,0 +1,37 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2019-latest
+    container_name: bulkybook_sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "Strong@Password123"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sql-data:/var/opt/mssql
+
+  startapp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bulkybook_app
+    depends_on:
+      - sqlserver
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:5000
+      ConnectionStrings__DefaultConnection: >
+        Server=bulkybook_sqlserver,1433;
+        Database=StartDb;
+        User Id=sa;
+        Password=Strong@Password123;
+        TrustServerCertificate=True;
+    ports:
+      - "8000:5000"
+    volumes:
+      # 👇 THIS IS THE IMPORTANT PART (image persistence)
+      - product_images:/app/wwwroot/images
+
+volumes:
+  sql-data:
+  product_images:

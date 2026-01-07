@@ -18,8 +18,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Start.Models\BulkyBook.Models.csproj" />
-    <ProjectReference Include="..\Start.Utility\BulkyBook.Utility.csproj" />
+    <ProjectReference Include="..\Start.Models\Start.Models.csproj" />
+    <ProjectReference Include="..\Start.Utility\Start.Utility.csproj" />
   </ItemGroup>
 
 </Project>

@@ -15,7 +15,7 @@ using System.Security.Claims;
 
 namespace Start.Areas.Admin.Controllers
 {
-    [Area("admin")]
+    [Area("Admin")]
     [Authorize]
     public class OrderController : Controller
     {
@@ -111,9 +111,9 @@ namespace Start.Areas.Admin.Controllers
 
             var orderHeader = _unitOfWork.OrderHeader.Get(u => u.Id == OrderVM.OrderHeader.Id);
 
-           
-                _unitOfWork.OrderHeader.UpdateStatus(orderHeader.Id, SD.StatusCancelled, SD.StatusCancelled);
-            
+
+            _unitOfWork.OrderHeader.UpdateStatus(orderHeader.Id, SD.StatusCancelled, SD.StatusCancelled);
+
             _unitOfWork.Save();
             TempData["Success"] = "Order Cancelled Successfully.";
             return RedirectToAction(nameof(Details), new { orderId = OrderVM.OrderHeader.Id });
@@ -121,47 +121,39 @@ namespace Start.Areas.Admin.Controllers
         }
 
         #region API CALLS
-
         [HttpGet]
         public IActionResult GetAll(string status)
         {
             IEnumerable<OrderHeader> objOrderHeaders;
 
-
             if (User.IsInRole(SD.Role_Admin) || User.IsInRole(SD.Role_Employee))
             {
-                objOrderHeaders = _unitOfWork.OrderHeader.GetAll(includeProperties: "ApplicationUser").ToList();
+                objOrderHeaders = _unitOfWork.OrderHeader
+                    .GetAll(includeProperties: "ApplicationUser")
+                    .ToList();
             }
             else
             {
+                var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-                var claimsIdentity = (ClaimsIdentity)User.Identity;
-                var userId = claimsIdentity.FindFirst(ClaimTypes.NameIdentifier).Value;
+                if (string.IsNullOrEmpty(userId))
+                {
+                    return Json(new { data = new List<OrderHeader>() });
+                }
 
                 objOrderHeaders = _unitOfWork.OrderHeader
-                    .GetAll(u => u.ApplicationUserId == userId, includeProperties: "ApplicationUser");
+                    .GetAll(u => u.ApplicationUserId == userId,
+                            includeProperties: "ApplicationUser");
             }
 
-
-            switch (status)
+            objOrderHeaders = status switch
             {
-                case "pending":
-                    objOrderHeaders = objOrderHeaders.Where(u => u.PaymentStatus == SD.PaymentStatusDelayedPayment);
-                    break;
-                case "inprocess":
-                    objOrderHeaders = objOrderHeaders.Where(u => u.OrderStatus == SD.StatusInProcess);
-                    break;
-                case "completed":
-                    objOrderHeaders = objOrderHeaders.Where(u => u.OrderStatus == SD.StatusShipped);
-                    break;
-                case "approved":
-                    objOrderHeaders = objOrderHeaders.Where(u => u.OrderStatus == SD.StatusApproved);
-                    break;
-                default:
-                    break;
-
-            }
-
+                "pending" => objOrderHeaders.Where(u => u.PaymentStatus == SD.PaymentStatusDelayedPayment),
+                "inprocess" => objOrderHeaders.Where(u => u.OrderStatus == SD.StatusInProcess),
+                "completed" => objOrderHeaders.Where(u => u.OrderStatus == SD.StatusShipped),
+                "approved" => objOrderHeaders.Where(u => u.OrderStatus == SD.StatusApproved),
+                _ => objOrderHeaders
+            };
 
             return Json(new { data = objOrderHeaders });
         }
